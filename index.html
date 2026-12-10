@@ -261,7 +261,7 @@ dialog::backdrop{background:rgba(3,8,16,.7)}dialog ol{padding-left:20px;margin:8
         <label class="f"><span>Marca da impressora <span class="req" aria-hidden="true">*</span></span>
           <select id="marca" name="marca" required>
             <option value="">Escolha a marca</option>
-            <option>Epson EcoTank</option><option>Canon MegaTank</option><option>HP Smart Tank</option><option>Brother InkBenefit Tank</option><option>Outra marca</option>
+            <option>Epson EcoTank</option><option>Canon MegaTank</option><option>HP Smart Tank</option><option>Brother InkBenefit Tank</option><option>Impressora de cartucho (HP, Canon, Epson…)</option><option>Outra marca</option>
           </select></label>
         <label class="f"><span>Modelo da impressora <span class="req" aria-hidden="true">*</span></span>
           <select id="modeloSel" name="modeloSel" required><option value="">Escolha a marca primeiro</option></select></label>
@@ -278,6 +278,7 @@ dialog::backdrop{background:rgba(3,8,16,.7)}dialog ol{padding-left:20px;margin:8
             <option data-tag="NÃO LIGA">Não liga</option>
             <option data-tag="PAPEL ATOLANDO">Puxando papel torto ou atolando</option>
             <option data-tag="INSTALAÇÃO">Instalação, Wi-Fi ou configuração</option>
+            <option data-tag="INSTALAÇÃO BULK INK">Instalar Bulk Ink (tinta contínua) na impressora de cartucho</option>
             <option data-tag="VAZAMENTO">Vazando tinta</option>
             <option data-tag="PREVENTIVA">Manutenção preventiva</option>
             <option data-tag="OUTRO">Outro problema</option>
@@ -423,7 +424,7 @@ dialog::backdrop{background:rgba(3,8,16,.7)}dialog ol{padding-left:20px;margin:8
 <footer>
   <div class="wrap">
     <img src="logo.svg" alt="Bulk Ink Express EcoTank Center" width="192" height="46">
-    <div>Assistência independente em impressoras de tanque · Epson, Canon, HP e Brother · São Luís - MA<br>WhatsApp <span class="nw">(98) 98728-9223</span><br><small style="opacity:.6">Versão do site: 10/12/2026, 01h30</small></div>
+    <div>Assistência independente em impressoras de tanque · Epson, Canon, HP e Brother · São Luís - MA<br>WhatsApp <span class="nw">(98) 98728-9223</span><br><small style="opacity:.6">Versão do site: 10/12/2026, 01h30 (2)</small></div>
     <div class="social" id="social" aria-label="Redes sociais"></div>
     <div class="cmyk" aria-hidden="true"><i style="background:var(--cyan)"></i><i style="background:var(--mag)"></i><i style="background:var(--yel)"></i><i style="background:#fff"></i></div>
     <a class="btn wa" data-wa href="#" target="_blank" rel="noopener">Falar no WhatsApp</a>
@@ -493,7 +494,8 @@ const SERVICOS = [
   ["#FFD200","Erro de almofadas","Aviso de almofada ou de caixa de manutenção cheia: reset e limpeza ou troca do feltro."],
   ["#00AEEF","Ar no sistema e mangueiras","Tinta sem fluxo ou falha de cor: retirada de ar e troca de mangueiras."],
   ["#EC008C","Troca de cabeça de impressão","Troca da cabeça de impressão quando a limpeza não resolve."],
-  ["#FFD200","Instalação e Wi-Fi","Configuração no computador e no celular, com a primeira carga de tinta."]
+  ["#FFD200","Instalação e Wi-Fi","Configuração no computador e no celular, com a primeira carga de tinta."],
+  ["#00AEEF","Instalação de Bulk Ink","Tem impressora de cartucho? Instalamos o sistema de tinta contínua (Bulk Ink), com tanques externos que você recarrega no frasco e para de comprar cartucho a toda hora."]
 ];
 const PLANOS = [
   ["Plano Casa","Uma limpeza preventiva a cada 4 meses, desconto em tintas e prioridade no atendimento.",false],
@@ -530,7 +532,7 @@ const montarModelos = (manter) => {
   const marca = $("#marca").value, sel = $("#modeloSel"), lista = MODELOS[marca] || [];
   sel.innerHTML = !marca ? `<option value="">Escolha a marca primeiro</option>` :
     `<option value="">Escolha o modelo</option>` + lista.map(m => `<option>${esc(prefixo[marca] + m)}</option>`).join("") + `<option>${OUTRO}</option>`;
-  if (marca === "Outra marca") sel.value = OUTRO;
+  if (marca === "Outra marca" || marca.startsWith("Impressora de cartucho")) sel.value = OUTRO;
   if (manter) sel.value = manter;
   $("#modeloOutroBox").hidden = sel.value !== OUTRO;
 };
@@ -669,7 +671,7 @@ $("#copiarLink").addEventListener("click", async () => {
 if ("serviceWorker" in navigator) {
   const tinha = !!navigator.serviceWorker.controller; let recarregou = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => { if (tinha && !recarregou) { recarregou = true; location.reload(); } });
-  navigator.serviceWorker.register("sw.js?v=10", {updateViaCache: "none"}).then(r => r.update()).catch(() => {});
+  navigator.serviceWorker.register("sw.js?v=11", {updateViaCache: "none"}).then(r => r.update()).catch(() => {});
 }
 }
 </script>
