@@ -423,7 +423,7 @@ dialog::backdrop{background:rgba(3,8,16,.7)}dialog ol{padding-left:20px;margin:8
 <footer>
   <div class="wrap">
     <img src="logo.svg" alt="Bulk Ink Express EcoTank Center" width="192" height="46">
-    <div>Assistência independente em impressoras de tanque · Epson, Canon e HP · São Luís - MA<br>WhatsApp <span class="nw">(98) 98728-9223</span><br><small style="opacity:.6">Versão do site: 10/12/2026, 01h30 (3)</small></div>
+    <div>Assistência independente em impressoras de tanque · Epson, Canon e HP · São Luís - MA<br>WhatsApp <span class="nw">(98) 98728-9223</span><br><small style="opacity:.6">Versão do site: 11/12/2026, 12h15 (4)</small></div>
     <div class="social" id="social" aria-label="Redes sociais"></div>
     <div class="cmyk" aria-hidden="true"><i style="background:var(--cyan)"></i><i style="background:var(--mag)"></i><i style="background:var(--yel)"></i><i style="background:#fff"></i></div>
     <a class="btn wa" data-wa href="#" target="_blank" rel="noopener">Falar no WhatsApp</a>
@@ -660,9 +660,14 @@ document.querySelectorAll("[data-install]").forEach(b => b.addEventListener("cli
   if (deferred) { deferred.prompt(); try { await deferred.userChoice; } catch(e) {} deferred = null; return; }
   abrirAjuda();
 }));
+// Link direto para a bio do Instagram: .../#app já abre o passo a passo de instalação.
+if (!instalado() && /^#(app|baixar)$/i.test(location.hash)) {
+  const ab = $("#app"); if (ab) ab.scrollIntoView();
+  setTimeout(abrirAjuda, 600);
+}
 $("#fechar").addEventListener("click", () => { const d = $("#dlg"); d.close ? d.close() : d.removeAttribute("open"); });
 $("#copiarLink").addEventListener("click", async () => {
-  const url = location.origin + location.pathname;
+  const url = location.origin + location.pathname + "#app";
   try { await navigator.clipboard.writeText(url); $("#copiarLink").textContent = "Link copiado. Cole no navegador."; }
   catch(e) { $("#copiarLink").textContent = url; }
 });
