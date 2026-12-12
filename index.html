@@ -300,7 +300,7 @@ dialog::backdrop{background:rgba(3,8,16,.7)}dialog ol{padding-left:20px;margin:8
         <button class="btn wa" type="submit">Enviar pedido pelo WhatsApp</button>
         <button class="btn ghost" type="button" id="copiar">Copiar mensagem</button>
       </div>
-      <p class="note">Ao enviar, o WhatsApp abre com a mensagem pronta. É só tocar em enviar.</p>
+      <p class="note">Ao enviar, o WhatsApp abre com a mensagem pronta. É só tocar em enviar. Seus dados ficam só com a Bulk Ink Express e são usados apenas para atender o seu pedido.</p>
       <div class="ok" id="ok" role="status"></div>
       <div class="preview" id="preview"></div>
     </form>
@@ -461,6 +461,10 @@ dialog::backdrop{background:rgba(3,8,16,.7)}dialog ol{padding-left:20px;margin:8
 // ====== CONFIGURAÇÃO ======
 // WhatsApp da empresa: 55 + DDD + número, só dígitos.
 const WHATSAPP = "5598987289223";
+
+// PLANILHA DO SISTEMA GERAL: endereço do App da Web do Google (termina em /exec).
+// Com ele preenchido, cada pedido também cai na planilha e aparece no App de Manutenção.
+const PLANILHA_URL = "";
 
 // IMPRESSORAS À VENDA: coloque a foto na pasta "fotos" e preencha uma linha para cada uma, assim:
 // Em "condicao" escreva "Nova" ou "Seminova revisada" (é isso que o filtro Novas/Seminovas usa).
@@ -628,6 +632,11 @@ form.addEventListener("submit", e => {
   e.preventDefault();
   if (!validate()) return;
   const txt = mensagem();
+  if (PLANILHA_URL) {
+    const v = i => $("#"+i).value.trim();
+    const pedido = { nome: v("nome"), telefone: v("tel"), marca: v("marca"), modelo: $("#modeloSel").value === OUTRO ? (v("modeloOutro") || "não sei") : v("modeloSel"), problema: v("problema"), detalhes: v("detalhes"), bairro: v("bairro"), atendimento: form.modo.value, periodo: v("periodo") };
+    try { fetch(PLANILHA_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "pedido_site", pedido }) }).catch(() => {}); } catch(e) {}
+  }
   const a = document.createElement("a"); a.href = waLink(txt); a.target = "_blank"; a.rel = "noopener";
   document.body.appendChild(a); a.click(); a.remove();
   const ok = $("#ok");
