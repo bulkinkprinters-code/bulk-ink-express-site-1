@@ -1,6 +1,6 @@
 // Guarda o site no celular para abrir rápido, mesmo com internet fraca.
 // Sempre busca a versão nova na internet primeiro; o que está guardado só é usado sem internet.
-const CACHE = 'bulkinkexpress-v13';
+const CACHE = 'bulkinkexpress-v14';
 const FILES = ['./', './index.html', './manifest.webmanifest', './logo.svg', './icone.svg', './icon-192.png', './icon-512.png', './icon-180.png', './fotos/l1250.webp', './fotos/l3150.webp', './fotos/l3250.webp', './fotos/cabeca-impressao.webp'];
 self.addEventListener('install', e => {
   self.skipWaiting();
