@@ -4,3 +4,7 @@
   Cache-Control: no-cache, no-store, must-revalidate
 /fotos/*
   Cache-Control: public, max-age=86400
+/gestao/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+/gestao/*
+  X-Robots-Tag: noindex, nofollow
