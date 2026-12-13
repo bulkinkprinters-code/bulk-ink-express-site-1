@@ -292,8 +292,11 @@ dialog::backdrop{background:rgba(3,8,16,.7)}dialog ol{padding-left:20px;margin:8
             <label class="opt"><input type="radio" name="modo" value="Visita no local"><span><b>Visita no local</b>O técnico vai até você. Ideal para empresas e escolas.</span></label>
           </div>
         </fieldset>
-        <label class="f full"><span>Melhor período para contato</span>
-          <select id="periodo" name="periodo"><option>Qualquer horário</option><option>Manhã</option><option>Tarde</option><option>Noite</option></select></label>
+        <label class="f"><span id="diaTit">Que dia fica melhor? <span style="font-weight:400;color:#4a5b70">(opcional)</span></span>
+          <input id="dia" name="dia" type="date"></label>
+        <label class="f"><span>Horário</span>
+          <select id="periodo" name="periodo"><option>Qualquer horário</option><option>Manhã (8h às 12h)</option><option>Tarde (13h às 18h)</option><option>08:00</option><option>09:00</option><option>10:00</option><option>11:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option></select></label>
+        <p class="full" style="margin:-4px 0 0;font-size:14px;color:#4a5b70">A gente confirma o dia e o horário pelo WhatsApp e avisa quando o técnico estiver a caminho.</p>
       </div>
       <p class="err" id="err" role="alert"></p>
       <div class="actions">
@@ -591,9 +594,19 @@ $("#social").innerHTML = redes.map(([n,u,i]) => u ? `<a class="soc" href="${esc(
 document.querySelectorAll("[data-wa]").forEach(a => a.href = waLink(hello));
 
 const form = $("#pedido");
-const ids = ["nome","tel","marca","bairro","problema","detalhes","periodo","modeloOutro"];
+const ids = ["nome","tel","marca","bairro","problema","detalhes","periodo","dia","modeloOutro"];
+const hojeISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+$("#dia").min = hojeISO();
+const DIAS_SEM = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const diaTxt = iso => { if (!iso) return ""; const [y, m, d] = iso.split("-").map(Number); return `${DIAS_SEM[new Date(y, m - 1, d).getDay()]}, ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")}`; };
+const quandoTxt = () => { const d = $("#dia").value && $("#dia").value >= hojeISO() ? $("#dia").value : "", h = $("#periodo").value; return d ? `${diaTxt(d)}${/^\d/.test(h) ? " às " + h : ", " + h.toLowerCase()}` : h; };
+const diaTitulo = () => { const m = form.modo.value; $("#diaTit").firstChild.nodeValue = (m === "Vou levar até vocês" ? "Que dia você quer trazer?" : m === "Visita no local" ? "Que dia o técnico pode ir?" : "Que dia podemos buscar?") + " "; };
+form.addEventListener("change", e => { if (e.target.name === "modo") diaTitulo(); });
 const KEY = "bulkinkexpress-pedido";
 try { const d = JSON.parse(localStorage.getItem(KEY) || "{}"); ids.forEach(i => { if (d[i]) $("#"+i).value = d[i]; }); montarModelos(d.modeloSel); if (d.modo) { const r = [...form.querySelectorAll("input[name=modo]")].find(x => x.value === d.modo); if (r) r.checked = true; } } catch(e) {}
+if (!$("#periodo").value) $("#periodo").selectedIndex = 0;
+if ($("#dia").value && $("#dia").value < hojeISO()) $("#dia").value = "";
+diaTitulo();
 const save = () => { try { const d = {}; ids.forEach(i => d[i] = $("#"+i).value); d.modeloSel = $("#modeloSel").value; d.modo = form.modo.value; localStorage.setItem(KEY, JSON.stringify(d)); } catch(e) {} };
 form.addEventListener("input", e => { save(); if (e.target.getAttribute("aria-invalid")) e.target.removeAttribute("aria-invalid"); });
 
@@ -623,7 +636,7 @@ const mensagem = () => {
     `*Problema:* ${v("problema")}`
   ];
   if (v("detalhes")) linhas.push(`*Detalhes:* ${v("detalhes")}`);
-  linhas.push(`*Bairro:* ${v("bairro")}`, `*Atendimento:* ${form.modo.value}`, `*Melhor período:* ${v("periodo")}`, "", "Posso mandar foto ou vídeo do problema se precisar.");
+  linhas.push(`*Bairro:* ${v("bairro")}`, `*Atendimento:* ${form.modo.value}`, `*Dia e horário:* ${quandoTxt()} (a confirmar)`, "", "Posso mandar foto ou vídeo do problema se precisar.");
   return linhas.join("\n");
 };
 const showPreview = txt => { const p = $("#preview"); p.textContent = txt; p.classList.add("on"); };
@@ -634,7 +647,7 @@ form.addEventListener("submit", e => {
   const txt = mensagem();
   if (PLANILHA_URL) {
     const v = i => $("#"+i).value.trim();
-    const pedido = { nome: v("nome"), telefone: v("tel"), marca: v("marca"), modelo: $("#modeloSel").value === OUTRO ? (v("modeloOutro") || "não sei") : v("modeloSel"), problema: v("problema"), detalhes: v("detalhes"), bairro: v("bairro"), atendimento: form.modo.value, periodo: v("periodo") };
+    const pedido = { nome: v("nome"), telefone: v("tel"), marca: v("marca"), modelo: $("#modeloSel").value === OUTRO ? (v("modeloOutro") || "não sei") : v("modeloSel"), problema: v("problema"), detalhes: v("detalhes"), bairro: v("bairro"), atendimento: form.modo.value, periodo: quandoTxt(), dia: $("#dia").value >= hojeISO() ? $("#dia").value : "", hora: /^\d/.test(v("periodo")) ? v("periodo") : "" };
     try { fetch(PLANILHA_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "pedido_site", pedido }) }).catch(() => {}); } catch(e) {}
   }
   const a = document.createElement("a"); a.href = waLink(txt); a.target = "_blank"; a.rel = "noopener";
