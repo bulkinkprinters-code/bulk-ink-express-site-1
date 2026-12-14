@@ -298,12 +298,13 @@ dialog::backdrop{background:rgba(3,8,16,.7)}dialog ol{padding-left:20px;margin:8
           <select id="periodo" name="periodo"><option>Qualquer horário</option><option>Manhã (8h às 12h)</option><option>Tarde (13h às 18h)</option><option>08:00</option><option>09:00</option><option>10:00</option><option>11:00</option><option>13:00</option><option>14:00</option><option>15:00</option><option>16:00</option><option>17:00</option></select></label>
         <p class="full" style="margin:-4px 0 0;font-size:14px;color:#4a5b70">A gente confirma o dia e o horário pelo WhatsApp e avisa quando o técnico estiver a caminho.</p>
       </div>
+      <input type="text" id="site_url" name="site_url" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <p class="err" id="err" role="alert"></p>
       <div class="actions">
         <button class="btn wa" type="submit">Enviar pedido pelo WhatsApp</button>
         <button class="btn ghost" type="button" id="copiar">Copiar mensagem</button>
       </div>
-      <p class="note">Ao enviar, o WhatsApp abre com a mensagem pronta. É só tocar em enviar. Seus dados ficam só com a Bulk Ink Express e são usados apenas para atender o seu pedido.</p>
+      <p class="note">Ao enviar, o WhatsApp abre com a mensagem pronta. É só tocar em enviar. Seus dados (nome, WhatsApp e bairro) ficam só com a Bulk Ink Express e são usados apenas para atender o seu pedido, conforme a LGPD (Lei 13.709/2018). Para ver, corrigir ou apagar os seus dados, é só pedir no WhatsApp.</p>
       <div class="ok" id="ok" role="status"></div>
       <div class="preview" id="preview"></div>
     </form>
@@ -648,7 +649,7 @@ form.addEventListener("submit", e => {
   if (PLANILHA_URL) {
     const v = i => $("#"+i).value.trim();
     const pedido = { nome: v("nome"), telefone: v("tel"), marca: v("marca"), modelo: $("#modeloSel").value === OUTRO ? (v("modeloOutro") || "não sei") : v("modeloSel"), problema: v("problema"), detalhes: v("detalhes"), bairro: v("bairro"), atendimento: form.modo.value, periodo: quandoTxt(), dia: $("#dia").value >= hojeISO() ? $("#dia").value : "", hora: /^\d/.test(v("periodo")) ? v("periodo") : "" };
-    try { fetch(PLANILHA_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "pedido_site", pedido }) }).catch(() => {}); } catch(e) {}
+    try { fetch(PLANILHA_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ acao: "pedido_site", pedido: Object.assign(pedido, { site_url: $("#site_url").value }) }) }).catch(() => {}); } catch(e) {}
   }
   const a = document.createElement("a"); a.href = waLink(txt); a.target = "_blank"; a.rel = "noopener";
   document.body.appendChild(a); a.click(); a.remove();
